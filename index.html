@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thika Car Yard — Buy, Sell &amp; Manage Stock</title>
+  <meta name="description" content="Browse cars for sale at Thika Car Yard. Compare prices, check availability, and contact us to arrange a viewing." />
+  <link rel="canonical" href="https://elroy52.github.io/Thika-Car-Yard/" />
+  <meta property="og:url" content="https://elroy52.github.io/Thika-Car-Yard/" />
+  <meta property="og:title" content="Thika Car Yard — Buy, Sell &amp; Manage Stock" />
+  <meta property="og:description" content="Browse cars for sale at Thika Car Yard. Compare prices, check availability, and contact us to arrange a viewing." />
   <style>
     :root {
       --bg: #f4f6fb;
@@ -267,19 +272,36 @@
     .car-card:hover { transform: translateY(-3px); }
 
     .car-banner {
-      height: 138px;
+      height: 220px;
       padding: 1rem;
       color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
+      overflow: hidden;
+    }
+    .car-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .car-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.28), transparent 38%, rgba(15, 23, 42, 0.72));
+      pointer-events: none;
     }
     .car-banner-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 0.5rem;
+      position: relative;
+      z-index: 1;
     }
     .pill {
       display: inline-block;
@@ -306,6 +328,18 @@
       font-size: 1.2rem;
       font-weight: 800;
       text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      position: relative;
+      z-index: 1;
+    }
+    .photo-caption {
+      position: absolute;
+      right: 1rem;
+      bottom: 3.1rem;
+      z-index: 1;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
     }
 
     .car-body { padding: 1rem 1.1rem 1.15rem; }
@@ -641,6 +675,7 @@
             <thead>
               <tr>
                 <th>Model</th>
+                <th>Photo URL</th>
                 <th>Year</th>
                 <th>Condition</th>
                 <th>Mileage</th>
@@ -691,6 +726,10 @@
             <div class="field">
               <label>Mileage</label>
               <input type="text" id="newMileage" placeholder="e.g. 54,000 km" value="52,000 km" />
+            </div>
+            <div class="field">
+              <label>Vehicle Photo URL</label>
+              <input type="url" id="newImage" placeholder="https://example.com/car-photo.jpg" />
             </div>
             <div class="field">
               <label>Transmission / Fuel</label>
@@ -859,16 +898,16 @@
     };
 
     const INITIAL_CARS = [
-      { id: 1, model: "Toyota Vitz", year: 2018, price: 890000, condition: "Foreign Used", status: "Available", mileage: "58,000 km", spec: "1.0L • Auto • Petrol", theme: "grad-1", notes: "Fuel-saver hatchback, clean interior, duty paid." },
-      { id: 2, model: "Toyota Corolla Axio", year: 2018, price: 1220000, condition: "Foreign Used", status: "Available", mileage: "64,500 km", spec: "1.5L • Auto • Petrol", theme: "grad-2", notes: "Spacious sedan, smooth drive, ready logbook." },
-      { id: 3, model: "Toyota Corolla Fielder Hybrid", year: 2018, price: 1680000, condition: "Foreign Used", status: "Available", mileage: "61,200 km", spec: "1.5L • Auto • Hybrid", theme: "grad-3", notes: "Very economical hybrid wagon, push start, alloys." },
-      { id: 4, model: "Mazda Demio (DJ)", year: 2018, price: 1250000, condition: "Foreign Used", status: "Available", mileage: "49,800 km", spec: "1.3L • Auto • Skyactiv", theme: "grad-5", notes: "Sporty & stylish compact car, i-Stop, clean body." },
-      { id: 5, model: "Nissan Note", year: 2016, price: 780000, condition: "Locally Used", status: "Available", mileage: "82,000 km", spec: "1.2L • Auto • Petrol", theme: "grad-4", notes: "Practical family hatchback, well maintained in Kenya." },
-      { id: 6, model: "Honda Fit", year: 2017, price: 1150000, condition: "Foreign Used", status: "Reserved", mileage: "55,300 km", spec: "1.3L • Auto • Petrol", theme: "grad-1", notes: "Magic seats, roomy cabin, currently under deposit." },
-      { id: 7, model: "Toyota Probox", year: 2017, price: 920000, condition: "Locally Used", status: "Available", mileage: "95,000 km", spec: "1.5L • Auto • Petrol", theme: "grad-3", notes: "Tough utility & business wagon, strong suspension." },
-      { id: 8, model: "Mazda CX-5", year: 2017, price: 2650000, condition: "Foreign Used", status: "Available", mileage: "67,400 km", spec: "2.0L • Auto • SUV", theme: "grad-2", notes: "Modern compact SUV, comfortable ride, clean history." },
-      { id: 9, model: "Subaru Forester", year: 2017, price: 2850000, condition: "Foreign Used", status: "Sold", mileage: "71,000 km", spec: "2.0L • AWD • Petrol", theme: "grad-4", notes: "AWD crossover SUV — marked as Sold for test demo." },
-      { id: 10, model: "Toyota Hilux Double Cab", year: 2018, price: 4400000, condition: "Foreign Used", status: "Available", mileage: "76,200 km", spec: "2.4L • 4WD • Diesel", theme: "grad-5", notes: "Heavy-duty pickup ideal for farm, site, or highway work." }
+      { id: 1, model: "Toyota Vitz", year: 2018, price: 890000, condition: "Foreign Used", status: "Available", mileage: "58,000 km", spec: "1.0L • Auto • Petrol", theme: "grad-1", image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=80", notes: "Fuel-saver hatchback, clean interior, duty paid." },
+      { id: 2, model: "Toyota Corolla Axio", year: 2018, price: 1220000, condition: "Foreign Used", status: "Available", mileage: "64,500 km", spec: "1.5L • Auto • Petrol", theme: "grad-2", image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80", notes: "Spacious sedan, smooth drive, ready logbook." },
+      { id: 3, model: "Toyota Corolla Fielder Hybrid", year: 2018, price: 1680000, condition: "Foreign Used", status: "Available", mileage: "61,200 km", spec: "1.5L • Auto • Hybrid", theme: "grad-3", image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80", notes: "Very economical hybrid wagon, push start, alloys." },
+      { id: 4, model: "Mazda Demio (DJ)", year: 2018, price: 1250000, condition: "Foreign Used", status: "Available", mileage: "49,800 km", spec: "1.3L • Auto • Skyactiv", theme: "grad-5", image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80", notes: "Sporty & stylish compact car, i-Stop, clean body." },
+      { id: 5, model: "Nissan Note", year: 2016, price: 780000, condition: "Locally Used", status: "Available", mileage: "82,000 km", spec: "1.2L • Auto • Petrol", theme: "grad-4", image: "https://images.unsplash.com/photo-1485291571150-772bcfc10da5?auto=format&fit=crop&w=1200&q=80", notes: "Practical family hatchback, well maintained in Kenya." },
+      { id: 6, model: "Honda Fit", year: 2017, price: 1150000, condition: "Foreign Used", status: "Reserved", mileage: "55,300 km", spec: "1.3L • Auto • Petrol", theme: "grad-1", image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80", notes: "Magic seats, roomy cabin, currently under deposit." },
+      { id: 7, model: "Toyota Probox", year: 2017, price: 920000, condition: "Locally Used", status: "Available", mileage: "95,000 km", spec: "1.5L • Auto • Petrol", theme: "grad-3", image: "https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1200&q=80", notes: "Tough utility & business wagon, strong suspension." },
+      { id: 8, model: "Mazda CX-5", year: 2017, price: 2650000, condition: "Foreign Used", status: "Available", mileage: "67,400 km", spec: "2.0L • Auto • SUV", theme: "grad-2", image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80", notes: "Modern compact SUV, comfortable ride, clean history." },
+      { id: 9, model: "Subaru Forester", year: 2017, price: 2850000, condition: "Foreign Used", status: "Sold", mileage: "71,000 km", spec: "2.0L • AWD • Petrol", theme: "grad-4", image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80", notes: "AWD crossover SUV — marked as Sold for test demo." },
+      { id: 10, model: "Toyota Hilux Double Cab", year: 2018, price: 4400000, condition: "Foreign Used", status: "Available", mileage: "76,200 km", spec: "2.4L • 4WD • Diesel", theme: "grad-5", image: "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1200&q=80", notes: "Heavy-duty pickup ideal for farm, site, or highway work." }
     ];
 
     const INITIAL_CONTACT = {
@@ -885,7 +924,10 @@
       sellers: "thika_yard_sellers_v1"
     };
 
-    let cars = loadData(STORAGE_KEYS.cars, INITIAL_CARS);
+    let cars = loadData(STORAGE_KEYS.cars, INITIAL_CARS).map(car => ({
+      ...car,
+      image: car.image || INITIAL_CARS.find(initialCar => initialCar.id === car.id)?.image || ""
+    }));
     let contact = loadData(STORAGE_KEYS.contact, INITIAL_CONTACT);
     let sellers = loadData(STORAGE_KEYS.sellers, []);
     let selectedCarForInquiry = null;
@@ -994,10 +1036,12 @@
           <article class="car-card">
             <div>
               <div class="car-banner" style="background:${GRADIENTS[car.theme] || GRADIENTS["grad-1"]};">
+                ${car.image ? `<img class="car-photo" src="${escapeAttr(car.image)}" alt="Illustrative vehicle photo for ${escapeAttr(car.model)}" loading="lazy" onerror="this.remove()" />` : ""}
                 <div class="car-banner-top">
                   <span class="pill status-${car.status}">${car.status}</span>
                   <span class="cond-badge">${car.condition}</span>
                 </div>
+                ${car.image ? `<span class="photo-caption">Illustrative photo</span>` : ""}
                 <div class="car-title-banner">${car.model}</div>
               </div>
               <div class="car-body">
@@ -1040,6 +1084,7 @@
       tbody.innerHTML = cars.map(car => `
         <tr>
           <td><input type="text" value="${escapeAttr(car.model)}" onchange="updateCarField(${car.id}, 'model', this.value)" /></td>
+          <td><input type="url" style="min-width:180px;" value="${escapeAttr(car.image || "")}" aria-label="Photo URL for ${escapeAttr(car.model)}" onchange="updateCarField(${car.id}, 'image', this.value)" /></td>
           <td><input type="number" style="width:76px;" value="${car.year}" onchange="updateCarField(${car.id}, 'year', Number(this.value))" /></td>
           <td>
             <select onchange="updateCarField(${car.id}, 'condition', this.value)">
@@ -1115,6 +1160,7 @@
         mileage: document.getElementById("newMileage").value.trim() || "50,000 km",
         spec: document.getElementById("newSpec").value.trim() || "Automatic • Petrol",
         theme: document.getElementById("newTheme").value,
+        image: document.getElementById("newImage").value.trim(),
         notes: document.getElementById("newNotes").value.trim() || "Available at Thika Car Yard."
       };
       cars.unshift(car);
