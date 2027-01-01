@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thika Car Yard — Buy, Sell &amp; Manage Stock</title>
-  <meta name="description" content="Browse cars for sale at Thika Car Yard. Compare prices, check availability, and contact us to arrange a viewing." />
-  <link rel="canonical" href="https://elroy52.github.io/Thika-Car-Yard/" />
-  <meta property="og:url" content="https://elroy52.github.io/Thika-Car-Yard/" />
-  <meta property="og:title" content="Thika Car Yard — Buy, Sell &amp; Manage Stock" />
-  <meta property="og:description" content="Browse cars for sale at Thika Car Yard. Compare prices, check availability, and contact us to arrange a viewing." />
+  <title>Davy Motors — Buy, Sell &amp; Manage Stock</title>
+  <meta name="description" content="Browse cars for sale at Davy Motors. Compare prices, check availability, and contact us to arrange a viewing." />
+  <link rel="canonical" href="https://elroy52.github.io/Davy-Motors/" />
+  <meta property="og:url" content="https://elroy52.github.io/Davy-Motors/" />
+  <meta property="og:title" content="Davy Motors — Buy, Sell &amp; Manage Stock" />
+  <meta property="og:description" content="Browse cars for sale at Davy Motors. Compare prices, check availability, and contact us to arrange a viewing." />
   <style>
     :root {
       --bg: #f5f7fc;
@@ -567,9 +567,9 @@
   <header class="nav">
     <div class="nav-inner">
       <div class="brand">
-        <div class="brand-badge">TC</div>
+        <div class="brand-badge">DM</div>
         <div>
-          <h1 id="brandName">Thika Car Yard</h1>
+          <h1 id="brandName">Davy Motors</h1>
           <p id="brandTagline">Quality Imports &amp; Local Cars in Thika</p>
         </div>
       </div>
@@ -653,7 +653,7 @@
     <!-- TAB 2: SELL TO US -->
     <section id="tab-sell" style="display:none;">
       <div class="panel">
-        <h3>Sell or Trade In Your Car at Thika Car Yard</h3>
+        <h3>Sell or Trade In Your Car at Davy Motors</h3>
         <p class="sub">Submit your vehicle details below. Your submission appears immediately in the Admin Manager so your boss can review and price it.</p>
 
         <form id="sellerForm" onsubmit="submitSellerCar(event)">
@@ -739,7 +739,7 @@
       <!-- Add New Car Form -->
       <div class="panel">
         <h3>➕ Add New Car to Stock</h3>
-        <p class="sub">Add another vehicle to Thika Car Yard's public stock list.</p>
+        <p class="sub">Add another vehicle to Davy Motors' public stock list.</p>
         <form id="addCarForm" onsubmit="addNewCar(event)">
           <div class="form-grid">
             <div class="field">
@@ -873,7 +873,7 @@
     <!-- TAB 4: CONTACT -->
     <section id="tab-contact" style="display:none;">
       <div class="panel">
-        <h3>Contact <span id="contactYardName">Thika Car Yard</span></h3>
+        <h3>Contact <span id="contactYardName">Davy Motors</span></h3>
         <p class="sub">Visit us in Thika or reach out by phone, WhatsApp, or email to book a viewing or discuss selling a vehicle.</p>
         <div class="form-grid">
           <div class="panel" style="margin:0; box-shadow:none; background:var(--bg);">
@@ -928,7 +928,7 @@
   <footer>
     <div class="footer-inner">
       <div>
-        <h4 id="footName">Thika Car Yard</h4>
+        <h4 id="footName">Davy Motors</h4>
         <p id="footLoc">Thika Town, Kiambu County</p>
         <p style="margin-top:0.4rem; font-size:0.8rem; opacity:0.8;">Open Monday – Saturday: 8:00 AM – 6:00 PM</p>
       </div>
@@ -982,7 +982,7 @@
     ];
 
     const INITIAL_CONTACT = {
-      name: "Thika Car Yard",
+      name: "Davy Motors",
       phone: "+254 700 000 000",
       whatsapp: "254700000000",
       email: "sales@thikacaryard.co.ke",
@@ -1000,6 +1000,7 @@
       image: car.image?.startsWith("data:image/jpeg;base64,") ? car.image : ""
     }));
     let contact = loadData(STORAGE_KEYS.contact, INITIAL_CONTACT);
+    if (contact.name === "Thika Car Yard") contact.name = INITIAL_CONTACT.name;
     let sellers = loadData(STORAGE_KEYS.sellers, []);
     let selectedCarForInquiry = null;
     let newCarImage = "";
@@ -1348,7 +1349,7 @@
         spec: document.getElementById("newSpec").value.trim() || "Automatic • Petrol",
         theme: document.getElementById("newTheme").value,
         image: newCarImage,
-        notes: document.getElementById("newNotes").value.trim() || "Available at Thika Car Yard."
+        notes: document.getElementById("newNotes").value.trim() || "Available at Davy Motors."
       };
       cars.unshift(car);
       saveAll();
