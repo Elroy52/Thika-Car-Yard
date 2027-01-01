@@ -11,14 +11,14 @@
   <meta property="og:description" content="Browse cars for sale at Thika Car Yard. Compare prices, check availability, and contact us to arrange a viewing." />
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #f5f7fc;
       --surface: #ffffff;
       --ink: #0f172a;
       --muted: #526071;
       --line: #e2e8f0;
-      --primary: #ff4d4d;      /* Vibrant Coral Red */
-      --primary-dark: #d93636;
-      --secondary: #4f46e5;    /* Vivid Indigo */
+      --primary: #5b4bdb;
+      --primary-dark: #4338ca;
+      --secondary: #0e7490;
       --emerald: #059669;      /* Available / Success */
       --amber: #d97706;        /* Reserved / Warning */
       --rose: #e11d48;         /* Sold */
@@ -87,7 +87,7 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #ff4d4d, #f59e0b 65%, #4f46e5);
+      background: linear-gradient(135deg, #2563eb, #7c3aed 65%, #ec4899);
       display: grid;
       place-items: center;
       color: #fff;
@@ -136,7 +136,7 @@
       padding: 0 1.25rem;
     }
     .hero-card {
-      background: linear-gradient(125deg, #4f46e5 0%, #ec4899 52%, #f97316 100%);
+      background: linear-gradient(125deg, #1d4ed8 0%, #7c3aed 48%, #db2777 100%);
       color: #fff;
       border-radius: 22px;
       padding: 2rem;
@@ -287,6 +287,52 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+    .photo-upload {
+      display: grid;
+      justify-items: start;
+      gap: 0.35rem;
+    }
+    .photo-dropzone {
+      width: 160px;
+      min-height: 104px;
+      padding: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #475569;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .photo-dropzone:hover, .photo-dropzone.drag-over, .photo-dropzone:focus-within {
+      border-color: #5b4bdb;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+    .photo-preview {
+      width: 100%;
+      height: 70px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .photo-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .car-banner::after {
       content: "";
@@ -543,7 +589,7 @@
       <div>
         <span class="hero-tag">✨ THIKA AUTO MARKETPLACE • INSTANT STOCK UPDATES</span>
         <h2 id="heroTitle">Find Reliable Cars or Sell Your Ride Fast in Thika</h2>
-        <p id="heroSubtitle">Browse transparent KSh prices, check live availability or sold tags, and test admin price &amp; status updates right away.</p>
+        <p id="heroSubtitle">Browse clear KSh prices, check availability, and contact us to arrange a viewing. Color-coded listings make it easy to find the right car.</p>
         <div class="hero-actions">
           <button class="btn btn-white" onclick="switchTab('inventory')">Browse Available Cars</button>
           <button class="btn btn-ghost" onclick="switchTab('sell')">Sell a Car to Us</button>
@@ -664,8 +710,8 @@
       <div class="panel">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
           <div>
-            <h3>Admin Inventory Manager (Test Live Edits)</h3>
-            <p class="sub" style="margin-bottom:0;">Change any car's price, status (Available / Reserved / Sold), condition, or model right inside the table, or add a new car below.</p>
+            <h3>Admin Inventory Manager</h3>
+            <p class="sub" style="margin-bottom:0;">Update car details and drop a photo from your device or click to choose one. Photos are saved in this browser only.</p>
           </div>
           <button class="btn btn-outline btn-sm" onclick="resetDemoData()">🔄 Reset 10 Test Cars</button>
         </div>
@@ -675,7 +721,8 @@
             <thead>
               <tr>
                 <th>Model</th>
-                <th>Photo URL</th>
+                <th>Car Photo</th>
+                <th>Theme</th>
                 <th>Year</th>
                 <th>Condition</th>
                 <th>Mileage</th>
@@ -728,21 +775,32 @@
               <input type="text" id="newMileage" placeholder="e.g. 54,000 km" value="52,000 km" />
             </div>
             <div class="field">
-              <label>Vehicle Photo URL</label>
-              <input type="url" id="newImage" placeholder="https://example.com/car-photo.jpg" />
+              <label for="newImage">Vehicle Photo</label>
+              <div class="photo-upload">
+                <label class="photo-dropzone" for="newImage" id="newPhotoDropzone" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleNewCarImageDrop(event)">
+                  <img class="photo-preview" id="newPhotoPreview" alt="Selected car photo preview" hidden />
+                  <span id="newPhotoPrompt">Drop a photo here or click to choose</span>
+                  <input class="photo-input" type="file" id="newImage" accept="image/jpeg,image/png,image/webp" onchange="const file=this.files[0];this.value='';selectNewCarImage(file)" />
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" id="clearNewPhoto" onclick="clearNewCarImage()" hidden>Remove photo</button>
+                <small>JPG, PNG, or WebP. Photos are resized before saving.</small>
+              </div>
             </div>
             <div class="field">
               <label>Transmission / Fuel</label>
               <input type="text" id="newSpec" placeholder="e.g. Automatic • Petrol" value="Automatic • Petrol" />
             </div>
             <div class="field">
-              <label>Card Accent Color</label>
+              <label>Card Theme</label>
               <select id="newTheme">
-                <option value="grad-1">Sunset Coral &amp; Orange</option>
-                <option value="grad-2">Royal Indigo &amp; Violet</option>
-                <option value="grad-3">Emerald &amp; Teal</option>
-                <option value="grad-4">Electric Blue &amp; Cyan</option>
-                <option value="grad-5">Berry Pink &amp; Rose</option>
+                <option value="grad-1">Cobalt &amp; Violet</option>
+                <option value="grad-2">Jade &amp; Teal</option>
+                <option value="grad-3">Amber &amp; Coral</option>
+                <option value="grad-4">Aubergine &amp; Fuchsia</option>
+                <option value="grad-5">Ocean &amp; Aqua</option>
+                <option value="grad-6">Forest &amp; Lime</option>
+                <option value="grad-7">Ruby &amp; Rose</option>
+                <option value="grad-8">Slate &amp; Gold</option>
               </select>
             </div>
           </div>
@@ -890,24 +948,37 @@
 
   <script>
     const GRADIENTS = {
-      "grad-1": "linear-gradient(135deg, #ff4d4d, #f97316)",
-      "grad-2": "linear-gradient(135deg, #4f46e5, #8b5cf6)",
-      "grad-3": "linear-gradient(135deg, #059669, #0d9488)",
-      "grad-4": "linear-gradient(135deg, #0284c7, #2563eb)",
-      "grad-5": "linear-gradient(135deg, #db2777, #f43f5e)"
+      "grad-1": "linear-gradient(135deg, #2563eb, #7c3aed)",
+      "grad-2": "linear-gradient(135deg, #059669, #06b6d4)",
+      "grad-3": "linear-gradient(135deg, #f59e0b, #f43f5e)",
+      "grad-4": "linear-gradient(135deg, #6d28d9, #db2777)",
+      "grad-5": "linear-gradient(135deg, #0284c7, #14b8a6)",
+      "grad-6": "linear-gradient(135deg, #166534, #84cc16)",
+      "grad-7": "linear-gradient(135deg, #be123c, #fb7185)",
+      "grad-8": "linear-gradient(135deg, #334155, #d97706)"
+    };
+    const THEME_NAMES = {
+      "grad-1": "Cobalt & Violet",
+      "grad-2": "Jade & Teal",
+      "grad-3": "Amber & Coral",
+      "grad-4": "Aubergine & Fuchsia",
+      "grad-5": "Ocean & Aqua",
+      "grad-6": "Forest & Lime",
+      "grad-7": "Ruby & Rose",
+      "grad-8": "Slate & Gold"
     };
 
     const INITIAL_CARS = [
-      { id: 1, model: "Toyota Vitz", year: 2018, price: 890000, condition: "Foreign Used", status: "Available", mileage: "58,000 km", spec: "1.0L • Auto • Petrol", theme: "grad-1", image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=80", notes: "Fuel-saver hatchback, clean interior, duty paid." },
-      { id: 2, model: "Toyota Corolla Axio", year: 2018, price: 1220000, condition: "Foreign Used", status: "Available", mileage: "64,500 km", spec: "1.5L • Auto • Petrol", theme: "grad-2", image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80", notes: "Spacious sedan, smooth drive, ready logbook." },
-      { id: 3, model: "Toyota Corolla Fielder Hybrid", year: 2018, price: 1680000, condition: "Foreign Used", status: "Available", mileage: "61,200 km", spec: "1.5L • Auto • Hybrid", theme: "grad-3", image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80", notes: "Very economical hybrid wagon, push start, alloys." },
-      { id: 4, model: "Mazda Demio (DJ)", year: 2018, price: 1250000, condition: "Foreign Used", status: "Available", mileage: "49,800 km", spec: "1.3L • Auto • Skyactiv", theme: "grad-5", image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80", notes: "Sporty & stylish compact car, i-Stop, clean body." },
-      { id: 5, model: "Nissan Note", year: 2016, price: 780000, condition: "Locally Used", status: "Available", mileage: "82,000 km", spec: "1.2L • Auto • Petrol", theme: "grad-4", image: "https://images.unsplash.com/photo-1485291571150-772bcfc10da5?auto=format&fit=crop&w=1200&q=80", notes: "Practical family hatchback, well maintained in Kenya." },
-      { id: 6, model: "Honda Fit", year: 2017, price: 1150000, condition: "Foreign Used", status: "Reserved", mileage: "55,300 km", spec: "1.3L • Auto • Petrol", theme: "grad-1", image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80", notes: "Magic seats, roomy cabin, currently under deposit." },
-      { id: 7, model: "Toyota Probox", year: 2017, price: 920000, condition: "Locally Used", status: "Available", mileage: "95,000 km", spec: "1.5L • Auto • Petrol", theme: "grad-3", image: "https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1200&q=80", notes: "Tough utility & business wagon, strong suspension." },
-      { id: 8, model: "Mazda CX-5", year: 2017, price: 2650000, condition: "Foreign Used", status: "Available", mileage: "67,400 km", spec: "2.0L • Auto • SUV", theme: "grad-2", image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80", notes: "Modern compact SUV, comfortable ride, clean history." },
-      { id: 9, model: "Subaru Forester", year: 2017, price: 2850000, condition: "Foreign Used", status: "Sold", mileage: "71,000 km", spec: "2.0L • AWD • Petrol", theme: "grad-4", image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80", notes: "AWD crossover SUV — marked as Sold for test demo." },
-      { id: 10, model: "Toyota Hilux Double Cab", year: 2018, price: 4400000, condition: "Foreign Used", status: "Available", mileage: "76,200 km", spec: "2.4L • 4WD • Diesel", theme: "grad-5", image: "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1200&q=80", notes: "Heavy-duty pickup ideal for farm, site, or highway work." }
+      { id: 1, model: "Toyota Vitz", year: 2018, price: 890000, condition: "Foreign Used", status: "Available", mileage: "58,000 km", spec: "1.0L • Auto • Petrol", theme: "grad-1", image: "", notes: "Fuel-saver hatchback, clean interior, duty paid." },
+      { id: 2, model: "Toyota Corolla Axio", year: 2018, price: 1220000, condition: "Foreign Used", status: "Available", mileage: "64,500 km", spec: "1.5L • Auto • Petrol", theme: "grad-2", image: "", notes: "Spacious sedan, smooth drive, ready logbook." },
+      { id: 3, model: "Toyota Corolla Fielder Hybrid", year: 2018, price: 1680000, condition: "Foreign Used", status: "Available", mileage: "61,200 km", spec: "1.5L • Auto • Hybrid", theme: "grad-3", image: "", notes: "Very economical hybrid wagon, push start, alloys." },
+      { id: 4, model: "Mazda Demio (DJ)", year: 2018, price: 1250000, condition: "Foreign Used", status: "Available", mileage: "49,800 km", spec: "1.3L • Auto • Skyactiv", theme: "grad-4", image: "", notes: "Sporty & stylish compact car, i-Stop, clean body." },
+      { id: 5, model: "Nissan Note", year: 2016, price: 780000, condition: "Locally Used", status: "Available", mileage: "82,000 km", spec: "1.2L • Auto • Petrol", theme: "grad-5", image: "", notes: "Practical family hatchback, well maintained in Kenya." },
+      { id: 6, model: "Honda Fit", year: 2017, price: 1150000, condition: "Foreign Used", status: "Reserved", mileage: "55,300 km", spec: "1.3L • Auto • Petrol", theme: "grad-6", image: "", notes: "Magic seats, roomy cabin, currently under deposit." },
+      { id: 7, model: "Toyota Probox", year: 2017, price: 920000, condition: "Locally Used", status: "Available", mileage: "95,000 km", spec: "1.5L • Auto • Petrol", theme: "grad-7", image: "", notes: "Tough utility & business wagon, strong suspension." },
+      { id: 8, model: "Mazda CX-5", year: 2017, price: 2650000, condition: "Foreign Used", status: "Available", mileage: "67,400 km", spec: "2.0L • Auto • SUV", theme: "grad-8", image: "", notes: "Modern compact SUV, comfortable ride, clean history." },
+      { id: 9, model: "Subaru Forester", year: 2017, price: 2850000, condition: "Foreign Used", status: "Sold", mileage: "71,000 km", spec: "2.0L • AWD • Petrol", theme: "grad-1", image: "", notes: "AWD crossover SUV — marked as Sold for test demo." },
+      { id: 10, model: "Toyota Hilux Double Cab", year: 2018, price: 4400000, condition: "Foreign Used", status: "Available", mileage: "76,200 km", spec: "2.4L • 4WD • Diesel", theme: "grad-2", image: "", notes: "Heavy-duty pickup ideal for farm, site, or highway work." }
     ];
 
     const INITIAL_CONTACT = {
@@ -926,11 +997,12 @@
 
     let cars = loadData(STORAGE_KEYS.cars, INITIAL_CARS).map(car => ({
       ...car,
-      image: car.image || INITIAL_CARS.find(initialCar => initialCar.id === car.id)?.image || ""
+      image: car.image?.startsWith("data:image/jpeg;base64,") ? car.image : ""
     }));
     let contact = loadData(STORAGE_KEYS.contact, INITIAL_CONTACT);
     let sellers = loadData(STORAGE_KEYS.sellers, []);
     let selectedCarForInquiry = null;
+    let newCarImage = "";
 
     function loadData(key, fallback) {
       try {
@@ -945,6 +1017,108 @@
       localStorage.setItem(STORAGE_KEYS.cars, JSON.stringify(cars));
       localStorage.setItem(STORAGE_KEYS.contact, JSON.stringify(contact));
       localStorage.setItem(STORAGE_KEYS.sellers, JSON.stringify(sellers));
+    }
+
+    async function prepareCarImage(file) {
+      if (!file) return null;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showToast("Choose a JPG, PNG, or WebP image.");
+        return null;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        showToast("Choose an image smaller than 15 MB.");
+        return null;
+      }
+
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1280 / bitmap.width, 960 / bitmap.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image canvas is unavailable.");
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", 0.78);
+      } catch (error) {
+        console.error("Could not process vehicle photo:", error);
+        showToast("This image could not be opened. Try another JPG, PNG, or WebP file.");
+        return null;
+      } finally {
+        bitmap?.close();
+      }
+    }
+
+    async function selectCarImage(id, file) {
+      const image = await prepareCarImage(file);
+      if (!image) return;
+      const car = cars.find(item => item.id === id);
+      if (!car) return;
+      const previousImage = car.image;
+      car.image = image;
+      try {
+        saveAll();
+      } catch (error) {
+        car.image = previousImage;
+        console.error("Could not save vehicle photo:", error);
+        showToast("Photo could not be saved. Browser storage may be full.");
+        return;
+      }
+      renderAdmin();
+      renderInventory();
+      showToast(`Photo saved for ${car.model}`);
+    }
+
+    async function selectNewCarImage(file) {
+      const image = await prepareCarImage(file);
+      if (!image) return;
+      newCarImage = image;
+      updateNewPhotoPreview();
+    }
+
+    function updateNewPhotoPreview() {
+      const preview = document.getElementById("newPhotoPreview");
+      preview.hidden = !newCarImage;
+      preview.src = newCarImage || "";
+      document.getElementById("newPhotoPrompt").hidden = Boolean(newCarImage);
+      document.getElementById("clearNewPhoto").hidden = !newCarImage;
+    }
+
+    function clearNewCarImage() {
+      newCarImage = "";
+      document.getElementById("newImage").value = "";
+      updateNewPhotoPreview();
+    }
+
+    function handleCarImageDrop(event, id) {
+      event.preventDefault();
+      event.currentTarget.classList.remove("drag-over");
+      selectCarImage(id, event.dataTransfer.files[0]);
+    }
+
+    function handleNewCarImageDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove("drag-over");
+      selectNewCarImage(event.dataTransfer.files[0]);
+    }
+
+    function removeCarImage(id) {
+      const car = cars.find(item => item.id === id);
+      if (!car) return;
+      const previousImage = car.image;
+      car.image = "";
+      try {
+        saveAll();
+      } catch (error) {
+        car.image = previousImage;
+        console.error("Could not remove vehicle photo:", error);
+        showToast("Photo could not be removed from browser storage.");
+        return;
+      }
+      renderAdmin();
+      renderInventory();
+      showToast(`Photo removed for ${car.model}`);
     }
 
     function formatKsh(amount) {
@@ -1036,12 +1210,11 @@
           <article class="car-card">
             <div>
               <div class="car-banner" style="background:${GRADIENTS[car.theme] || GRADIENTS["grad-1"]};">
-                ${car.image ? `<img class="car-photo" src="${escapeAttr(car.image)}" alt="Illustrative vehicle photo for ${escapeAttr(car.model)}" loading="lazy" onerror="this.remove()" />` : ""}
+                ${car.image ? `<img class="car-photo" src="${escapeAttr(car.image)}" alt="Photo of ${escapeAttr(car.model)}" loading="lazy" onerror="this.remove()" />` : ""}
                 <div class="car-banner-top">
                   <span class="pill status-${car.status}">${car.status}</span>
                   <span class="cond-badge">${car.condition}</span>
                 </div>
-                ${car.image ? `<span class="photo-caption">Illustrative photo</span>` : ""}
                 <div class="car-title-banner">${car.model}</div>
               </div>
               <div class="car-body">
@@ -1084,7 +1257,21 @@
       tbody.innerHTML = cars.map(car => `
         <tr>
           <td><input type="text" value="${escapeAttr(car.model)}" onchange="updateCarField(${car.id}, 'model', this.value)" /></td>
-          <td><input type="url" style="min-width:180px;" value="${escapeAttr(car.image || "")}" aria-label="Photo URL for ${escapeAttr(car.model)}" onchange="updateCarField(${car.id}, 'image', this.value)" /></td>
+          <td>
+            <div class="photo-upload">
+              <label class="photo-dropzone" for="carImage${car.id}" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleCarImageDrop(event, ${car.id})">
+                ${car.image ? `<img class="photo-preview" src="${escapeAttr(car.image)}" alt="Photo preview for ${escapeAttr(car.model)}" />` : ""}
+                <span>${car.image ? "Drop or choose photo" : "Drop photo here or click to choose"}</span>
+                <input class="photo-input" type="file" id="carImage${car.id}" accept="image/jpeg,image/png,image/webp" onchange="const file=this.files[0];this.value='';selectCarImage(${car.id}, file)" />
+              </label>
+              ${car.image ? `<button type="button" class="btn btn-outline btn-sm" onclick="removeCarImage(${car.id})">Remove photo</button>` : ""}
+            </div>
+          </td>
+          <td>
+            <select aria-label="Color theme for ${escapeAttr(car.model)}" onchange="updateCarField(${car.id}, 'theme', this.value)">
+              ${Object.entries(THEME_NAMES).map(([value, name]) => `<option value="${value}" ${car.theme === value ? "selected" : ""}>${name}</option>`).join("")}
+            </select>
+          </td>
           <td><input type="number" style="width:76px;" value="${car.year}" onchange="updateCarField(${car.id}, 'year', Number(this.value))" /></td>
           <td>
             <select onchange="updateCarField(${car.id}, 'condition', this.value)">
@@ -1160,12 +1347,15 @@
         mileage: document.getElementById("newMileage").value.trim() || "50,000 km",
         spec: document.getElementById("newSpec").value.trim() || "Automatic • Petrol",
         theme: document.getElementById("newTheme").value,
-        image: document.getElementById("newImage").value.trim(),
+        image: newCarImage,
         notes: document.getElementById("newNotes").value.trim() || "Available at Thika Car Yard."
       };
       cars.unshift(car);
       saveAll();
       e.target.reset();
+      newCarImage = "";
+      updateNewPhotoPreview();
+      updateNewPhotoPreview();
       renderAdmin();
       renderInventory();
       updateKPIs();
@@ -1235,6 +1425,7 @@
       cars = structuredClone(INITIAL_CARS);
       contact = structuredClone(INITIAL_CONTACT);
       sellers = [];
+      clearNewCarImage();
       saveAll();
       renderContact();
       renderAdmin();
